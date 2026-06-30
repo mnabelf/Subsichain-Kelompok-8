@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SubsiChain - Dasbor Pangkalan</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js" type="application/javascript"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+</head>
+<body>
+
+    <div class="demo-nav">
+        <a href="index.html">📱 Warga</a>
+        <a href="pangkalan.html" class="active">🏪 Pangkalan</a>
+        <a href="admin.html">💻 Admin</a>
+    </div>
+
+    <div class="desktop-container">
+        
+        <div id="loginScreen" class="login-screen" style="border-radius: 20px;">
+            <div class="login-box">
+                <h1 style="color: #d35400; margin-bottom: 10px;">Portal Pangkalan</h1>
+                <p style="color: #718096; font-size: 0.9rem;">Masukkan PIN Kemitraan Anda</p>
+                
+                <input type="password" id="pinInput" class="login-input" placeholder="PIN Rahasia (12345)">
+                <button id="loginBtn" class="btn btn-orange">Otorisasi & Buka Dasbor</button>
+                <p style="color: #cbd5e1; font-size: 0.8rem; margin-top: 20px;">*Sistem terhubung langsung ke jaringan Web3</p>
+            </div>
+        </div>
+
+        <div id="mainDashboard" class="main-dashboard">
+            
+            <header class="desktop-header">
+                <div>
+                    <h2 id="greeting">Dasbor Pangkalan Resmi</h2>
+                    <p class="status-badge">Jaringan: <span id="statusText">Sepolia Testnet</span></p>
+                </div>
+                <div style="text-align: right;">
+                    <p style="font-size: 0.85rem; opacity: 0.8;">Alamat Wallet:</p>
+                    <p id="walletAddressDisplay" style="font-weight: bold; font-family: monospace;">-</p>
+                </div>
+            </header>
+
+            <div class="grid-2">
+                <div class="card" style="text-align: center; border-top: 5px solid #2c3e50;">
+                    <h3>QR Code Penerimaan Transaksi</h3>
+                    <div id="qrcode" style="display: flex; justify-content: center; padding: 20px; margin: 15px 0;">
+                        </div>
+                    <p class="wallet-info">Arahkan warga untuk men-scan QR Code ini dari aplikasi mereka.</p>
+                </div>
+
+                <div class="card" style="border-top: 5px solid #d35400;">
+                    <h3>Estimasi Pendapatan & Pencairan</h3>
+                    
+                    <div class="token-display" id="tokenBalance">
+                        0 <span>Token LPG</span>
+                    </div>
+                    
+                    <div class="rupiah-display" id="rupiahBalance" style="margin-bottom: 25px;">
+                        Rp 0
+                    </div>
+
+                    <div style="margin-bottom: 15px;">
+                        <label style="font-size: 0.85rem; color: #718096;">Tukar Token ke Rekening Bank:</label>
+                        <input type="number" id="claimAmount" value="1" min="1" class="login-input" style="margin: 5px 0; padding: 12px;">
+                    </div>
+                    
+                    <button id="claimBtn" class="btn btn-orange">Cairkan ke Rupiah (Burn Token)</button>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div class="card">
+                    <h3>Riwayat Penjualan LPG (Token Masuk)</h3>
+                    <div class="history-list" id="purchaseHistoryList">
+                        <div style="text-align: center; color: #94a3b8; padding: 20px;">Memuat data...</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Riwayat Pencairan Bank (Burn Token)</h3>
+                    <div class="history-list" id="claimHistoryList">
+                        <div style="text-align: center; color: #94a3b8; padding: 20px;">Memuat data...</div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="pangkalan.js"></script>
+</body>
+</html>

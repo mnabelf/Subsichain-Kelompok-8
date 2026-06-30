@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SubsiChain - Dasbor Admin</title>
+    
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js" type="application/javascript"></script>
+    <style>
+        .stat-box { background: #f8fafc; padding: 20px; border-radius: 12px; text-align: center; border: 1px solid #e2e8f0; }
+        .stat-value { font-size: 2rem; font-weight: bold; color: #2c3e50; margin: 10px 0; }
+        .stat-label { font-size: 0.85rem; color: #64748b; text-transform: uppercase; letter-spacing: 1px; }
+    </style>
+</head>
+<body>
+
+    <div class="demo-nav">
+        <a href="index.html">📱 Warga</a>
+        <a href="pangkalan.html">🏪 Pangkalan</a>
+        <a href="admin.html" class="active">💻 Admin</a>
+    </div>
+
+    <div class="desktop-container" style="max-width: 1200px;">
+        
+        <div id="loginScreen" class="login-screen" style="border-radius: 20px; background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%); color: white;">
+            <div class="login-box">
+                <h1 style="color: #38bdf8; margin-bottom: 10px;">Control Center</h1>
+                <p style="color: #94a3b8; font-size: 0.9rem;">Masukkan Password Administrator</p>
+                
+                <input type="password" id="pinInput" class="login-input" placeholder="Password (admin123)" style="background: rgba(255,255,255,0.1); color: white; border: 1px solid #334155;">
+                <button id="loginBtn" class="btn" style="background: #38bdf8; color: #0f172a;">Otorisasi & Buka Dasbor</button>
+            </div>
+        </div>
+
+        <div id="mainDashboard" class="main-dashboard">
+            
+            <header class="desktop-header" style="background: linear-gradient(135deg, #1e293b 0%, #3b82f6 100%); margin-bottom: 20px;">
+                <div>
+                    <h2 id="greeting">Pusat Kendali Kementerian</h2>
+                    <p class="status-badge" style="background: rgba(255,255,255,0.2);">Status: <span id="statusText">Sepolia Aktif</span></p>
+                </div>
+                <div style="text-align: right;">
+                    <p style="font-size: 0.85rem; opacity: 0.8;">Admin Address:</p>
+                    <p id="walletAddressDisplay" style="font-weight: bold; font-family: monospace;">-</p>
+                </div>
+            </header>
+
+            <div class="card" style="margin-bottom: 20px;">
+                <h3 style="color: #1e293b; border-bottom: none;">Statistik Distribusi Nasional</h3>
+                <div class="grid-3" style="gap: 15px;">
+                    <div class="stat-box" style="border-left: 4px solid #3b82f6;">
+                        <div class="stat-label">Total Entitas Terdaftar</div>
+                        <div class="stat-value"><span id="totWarga">0</span> Warga | <span id="totPangkalan">0</span> Pangkalan</div>
+                    </div>
+                    <div class="stat-box" style="border-left: 4px solid #f59e0b;">
+                        <div class="stat-label">Total LPG Terdistribusi (Terbeli)</div>
+                        <div class="stat-value" id="totLPG" style="color: #f59e0b;">0 Tabung</div>
+                    </div>
+                    <div class="stat-box" style="border-left: 4px solid #10b981;">
+                        <div class="stat-label">Total Subsidi Dicairkan (Burn)</div>
+                        <div class="stat-value" id="totRupiah" style="color: #10b981;">Rp 0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <div class="card" style="border-top: 4px solid #3b82f6;">
+                    <h3>Pendaftaran Warga Baru</h3>
+                    <p class="wallet-info" style="margin-bottom: 15px;">Konversi NIK (Off-Chain)</p>
+                    <input type="text" id="nikRegInput" class="login-input" placeholder="NIK (16 Digit)" style="padding: 10px; margin: 5px 0;">
+                    <input type="text" id="walletRegInput" class="login-input" placeholder="Alamat Wallet MetaMask" style="padding: 10px; margin: 5px 0 15px 0;">
+                    <button id="regWargaBtn" class="btn" style="background: #3b82f6; color: white;">Hash & Daftarkan</button>
+                </div>
+
+                <div class="card" style="border-top: 4px solid #10b981;">
+                    <h3>Injeksi Kuota (Via NIK)</h3>
+                    <p class="wallet-info" style="margin-bottom: 15px;">Tanpa perlu input alamat wallet</p>
+                    <input type="text" id="nikQuotaInput" class="login-input" placeholder="Cari NIK Penerima" style="padding: 10px; margin: 5px 0;">
+                    <input type="number" id="quotaAmountInput" value="4" min="1" class="login-input" style="padding: 10px; margin: 5px 0 15px 0;">
+                    <button id="allocateBtn" class="btn btn-green">Salurkan Kuota</button>
+                </div>
+
+                <div class="card" style="border-top: 4px solid #f59e0b;">
+                    <h3>Whitelist Pangkalan</h3>
+                    <p class="wallet-info" style="margin-bottom: 15px;">Otorisasi Agen Resmi</p>
+                    <input type="text" id="merchantWalletInput" class="login-input" placeholder="Alamat Wallet Pangkalan" style="padding: 10px; margin: 5px 0;">
+                    <input type="text" id="zoneInput" class="login-input" placeholder="Zona (Misal: Kec. A)" style="padding: 10px; margin: 5px 0 15px 0;">
+                    <button id="regMerchantBtn" class="btn btn-orange">Daftarkan Pangkalan</button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script src="admin.js"></script>
+</body>
+</html>

@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SubsiChain - Aplikasi Warga</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ethers/5.7.2/ethers.umd.min.js" type="application/javascript"></script>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+
+    <style>
+        /* CSS Murni rasa Mobile App Modern */
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Tahoma, sans-serif; }
+        body { background-color: #e2e8f0; display: flex; justify-content: center; min-height: 100vh; padding: 20px 0; }
+        
+        /* Tombol Navigasi Demo (Floating) */
+        .demo-nav { position: fixed; bottom: 20px; right: 20px; background: #2d3748; padding: 10px; border-radius: 30px; box-shadow: 0 4px 12px rgba(0,0,0,0.3); z-index: 1000; display: flex; gap: 10px; }
+        .demo-nav a { text-decoration: none; color: white; padding: 8px 15px; border-radius: 20px; font-size: 0.8rem; background: #4a5568; transition: 0.3s; }
+        .demo-nav a.active { background: #48bb78; }
+
+        /* Container Mobile App */
+        .mobile-container { width: 100%; max-width: 400px; background: #f8fafc; border-radius: 30px; box-shadow: 0 20px 40px rgba(0,0,0,0.1); overflow: hidden; position: relative; min-height: 800px; }
+        
+        /* Layar Login */
+        #loginScreen { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: white; z-index: 50; display: flex; flex-direction: column; justify-content: center; padding: 30px; text-align: center; }
+        .login-input { width: 100%; padding: 15px; border: 2px solid #e2e8f0; border-radius: 12px; margin: 20px 0; font-size: 1.1rem; text-align: center; }
+        
+        /* Dashboard Utama */
+        #mainDashboard { display: none; padding-bottom: 30px; }
+        .app-header { background: linear-gradient(135deg, #0ba360 0%, #3cba92 100%); color: white; padding: 40px 20px 60px 20px; text-align: center; border-radius: 0 0 30px 30px; }
+        
+        .quota-card { background: white; margin: -40px 20px 20px 20px; padding: 25px; border-radius: 20px; box-shadow: 0 10px 25px rgba(0,0,0,0.05); text-align: center; }
+        .quota-card h1 { font-size: 3.5rem; color: #2d3748; margin: 10px 0; }
+        .quota-card span { font-size: 1.2rem; color: #a0aec0; }
+
+        .card { background: white; margin: 0 20px 20px 20px; padding: 20px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.03); }
+        .card h3 { color: #2d3748; font-size: 1.1rem; margin-bottom: 15px; }
+        
+        .btn { width: 100%; padding: 15px; border: none; border-radius: 12px; font-weight: bold; font-size: 1rem; cursor: pointer; transition: 0.3s; }
+        .btn-green { background: #0ba360; color: white; }
+        .btn-green:disabled { background: #cbd5e1; cursor: not-allowed; }
+        
+        /* Style History Transaksi */
+        .history-item { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+        .history-item:last-child { border-bottom: none; }
+        .history-icon { width: 40px; height: 40px; background: #e6fffa; color: #0ba360; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+        .history-details { flex-grow: 1; margin: 0 15px; text-align: left; }
+        .history-title { font-weight: bold; color: #2d3748; font-size: 0.95rem; }
+        .history-time { color: #94a3b8; font-size: 0.8rem; margin-top: 3px; }
+        .history-amount { font-weight: bold; color: #e53e3e; font-size: 1.1rem; }
+    </style>
+</head>
+<body>
+
+    <div class="demo-nav">
+        <a href="index.html" class="active">📱 Warga</a>
+        <a href="pangkalan.html">🏪 Pangkalan</a>
+        <a href="admin.html">💻 Admin</a>
+    </div>
+
+    <div class="mobile-container">
+        
+        <div id="loginScreen">
+            <h1 style="color: #0ba360; margin-bottom: 10px;">SubsiChain</h1>
+            <p style="color: #718096; font-size: 0.9rem;">Sistem Subsidi LPG Tepat Sasaran</p>
+            
+            <input type="text" id="nikLoginInput" class="login-input" placeholder="Masukkan 16 Digit NIK">
+            <button id="loginBtn" class="btn btn-green">Masuk / Hubungkan Wallet</button>
+            <p style="color: #cbd5e1; font-size: 0.8rem; margin-top: 20px;">*Sistem akan mengecek validitas NIK secara On-Chain</p>
+        </div>
+
+        <div id="mainDashboard">
+            <div class="app-header">
+                <h2>Halo, Warga</h2>
+                <p style="font-size: 0.8rem; opacity: 0.8; margin-top: 5px;" id="walletAddressDisplay">-</p>
+            </div>
+
+            <div class="quota-card">
+                <p style="color: #718096; font-size: 0.9rem;">Sisa Kuota LPG Anda</p>
+                <h1 id="quotaBalance">0 <span>Tabung</span></h1>
+            </div>
+
+            <div class="card">
+                <h3>Beli di Pangkalan</h3>
+                <div id="reader" style="display: none;"></div>
+                <input type="hidden" id="merchantAddress">
+                
+                <div style="margin-bottom: 15px;">
+                    <label style="font-size: 0.85rem; color: #718096;">Jumlah Tabung:</label>
+                    <input type="number" id="buyAmount" value="1" min="1" max="5" class="login-input" style="margin: 5px 0; padding: 10px;">
+                </div>
+
+                <label for="qrUpload" class="btn btn-green" style="display: block; text-align: center; cursor: pointer; background: white; color: #0ba360; border: 2px solid #0ba360;">
+                    📷 Buka Kamera / Upload QR
+                </label>
+                <input type="file" id="qrUpload" accept="image/*" style="display: none;">
+                
+                <button id="buyBtn" class="btn btn-green" style="display: none; margin-top: 10px;">Konfirmasi Beli LPG</button>
+            </div>
+
+            <div class="card">
+                <h3>Riwayat Transaksi</h3>
+                <div id="historyList">
+                    <div style="text-align: center; color: #94a3b8; font-size: 0.9rem; padding: 20px 0;">
+                        Memuat riwayat...
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
